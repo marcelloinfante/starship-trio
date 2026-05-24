@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 
 import { StarshipProvider } from "@/src/contexts/staship/context";
@@ -17,7 +18,9 @@ export default function RootLayout({
   return (
     <html lang="en-US" className="h-full antialiased suppressHydrationWarning">
       <body className="min-h-full flex flex-col font-sans">
-        <StarshipProvider>{children}</StarshipProvider>
+        <Suspense fallback={null}>
+          <StarshipProvider>{children}</StarshipProvider>
+        </Suspense>
       </body>
     </html>
   );
