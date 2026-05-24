@@ -91,4 +91,46 @@ describe("StarshipCard", () => {
     );
     expect(removeFavorite).toHaveBeenCalledWith(favorite.name);
   });
+
+  it("fills the heart icon only when the starship is already a favorite", () => {
+    const inactiveStarship = createStarship({ name: "Nebulon-B" });
+    const activeFavorite = createFavoriteStarship({ name: "Ghost" });
+
+    const { rerender } = render(
+      <StarshipContext.Provider
+        value={createStarshipContextValue({
+          isFavorite: () => false,
+        })}
+      >
+        <StarshipCard starship={inactiveStarship} />
+      </StarshipContext.Provider>,
+    );
+
+    expect(
+      screen
+        .getByRole("button", {
+          name: `Add ${inactiveStarship.name} to favorites`,
+        })
+        .querySelector("svg"),
+    ).toHaveAttribute("fill", "none");
+
+    rerender(
+      <StarshipContext.Provider
+        value={createStarshipContextValue({
+          favorites: [activeFavorite],
+          isFavorite: () => true,
+        })}
+      >
+        <StarshipCard starship={activeFavorite} />
+      </StarshipContext.Provider>,
+    );
+
+    expect(
+      screen
+        .getByRole("button", {
+          name: `Remove ${activeFavorite.name} from favorites`,
+        })
+        .querySelector("svg"),
+    ).toHaveAttribute("fill", "currentColor");
+  });
 });

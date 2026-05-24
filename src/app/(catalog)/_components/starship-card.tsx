@@ -150,7 +150,7 @@ export function StarshipCard({
                 className={cn(
                   "absolute right-3 top-3 z-10 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   favoriteActive
-                    ? "border-accent bg-accent text-background"
+                    ? "border-accent bg-accent text-white"
                     : "border-border-subtle bg-surface/80 text-accent hover:border-accent",
                 )}
                 aria-label={
