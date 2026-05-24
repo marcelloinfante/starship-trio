@@ -38,6 +38,36 @@ function getPageItems(currentPage: number, totalPages: number): PageItem[] {
   return items;
 }
 
+function ChevronLeftIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
+      <path d="M15 6 9 12l6 6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
+      <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function Pagination({
   className,
   currentPage,
@@ -68,7 +98,9 @@ export function Pagination({
           (onPageChange ? () => onPageChange(currentPage - 1) : undefined)
         }
       >
-        Previous
+        <ChevronLeftIcon />
+        <span className="sr-only">{"< "}</span>
+        <span>Previous</span>
       </Button>
 
       {pageItems.map((item, index) => {
@@ -94,7 +126,7 @@ export function Pagination({
             className={cn(
               "min-w-9 cursor-pointer rounded-(--theme-radius-pagination) border px-3 py-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed",
               active
-                ? "border-accent bg-surface-card text-foreground"
+                ? "border-border-subtle text-foreground"
                 : "border-transparent text-muted hover:border-border-subtle hover:bg-surface-raised hover:text-foreground",
             )}
             aria-current={active ? "page" : undefined}
@@ -118,7 +150,9 @@ export function Pagination({
           (onPageChange ? () => onPageChange(currentPage + 1) : undefined)
         }
       >
-        Next
+        <span>Next</span>
+        <span className="sr-only">{" >"}</span>
+        <ChevronRightIcon />
       </Button>
     </nav>
   );

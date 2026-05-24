@@ -26,11 +26,19 @@ describe("Pagination", () => {
       screen.getByRole("button", { name: "Page 5, current page" }),
     ).toBeInTheDocument();
     expect(
+      screen.getByRole("button", { name: "Page 5, current page" }),
+    ).toHaveClass("border-border-subtle");
+    expect(
+      screen.getByRole("button", { name: "Page 5, current page" }),
+    ).not.toHaveClass("border-accent");
+    expect(
       screen.getByRole("button", { name: "Go to page 4" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Go to page 6" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Previous")).toBeInTheDocument();
+    expect(screen.getByText("Next")).toBeInTheDocument();
     expect(screen.getAllByText("...")).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: "Go to page 6" }));

@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import axios from "axios";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import type { Starship, StarshipsResponse } from "@/types/starship";
 
@@ -82,6 +83,16 @@ function getSearchFromUrl(url: string) {
   }
 }
 
+function getPageFromSearchParams(searchParams: URLSearchParams | null) {
+  const page = Number(searchParams?.get("page"));
+
+  return Number.isFinite(page) && page > 0 ? page : 1;
+}
+
+function getSearchFromSearchParams(searchParams: URLSearchParams | null) {
+  return normalizeSearchTerm(searchParams?.get("search") ?? "");
+}
+
 function createFavoriteLookup(favorites: FavoriteStarship[]) {
   return favorites.reduce<FavoriteLookup>((lookup, favorite) => {
     lookup[favorite.name] = true;
@@ -147,6 +158,8 @@ type Props = {
 };
 
 export function StarshipProvider({ children }: Props) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [starships, setStarships] = useState<Starship[]>([]);
   const [favorites, setFavorites] = useState<FavoriteStarship[]>([]);
@@ -160,6 +173,7 @@ export function StarshipProvider({ children }: Props) {
   const [searchTerm, setSearchTerm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const hasInitialized = useRef(false);
+  const requestedCatalogKey = useRef<string | null>(null);
 
   const filteredFavorites = useMemo(
     () =>
@@ -218,7 +232,7 @@ export function StarshipProvider({ children }: Props) {
     } catch (caughtError) {
       const message = axios.isAxiosError(caughtError)
         ? caughtError.message
-          : "We could not load the starships.";
+        : "We could not load the starships.";
 
       setError(message);
       throw caughtError;
@@ -240,9 +254,7 @@ export function StarshipProvider({ children }: Props) {
 
     setFavorites(storedState.favorites);
     setFavoriteLookup(storedState.favoriteLookup);
-
-    await fetchByUrl(buildStarshipsUrl(1, ""));
-  }, [fetchByUrl]);
+  }, []);
 
   const goToNextPage = useCallback(async () => {
     if (!nextPageUrl) {
@@ -348,6 +360,27 @@ export function StarshipProvider({ children }: Props) {
     hasInitialized.current = true;
     void initialize();
   }, [initialize]);
+
+  useEffect(() => {
+    if (pathname !== "/starships") {
+      requestedCatalogKey.current = null;
+      setLoading(false);
+      return;
+    }
+
+    const nextPage = getPageFromSearchParams(searchParams);
+    const nextSearch = getSearchFromSearchParams(searchParams);
+    const nextRequestKey = `${nextPage}:${nextSearch}`;
+
+    if (requestedCatalogKey.current === nextRequestKey) {
+      return;
+    }
+
+    requestedCatalogKey.current = nextRequestKey;
+    void fetchByUrl(buildStarshipsUrl(nextPage, nextSearch)).catch(
+      () => undefined,
+    );
+  }, [fetchByUrl, pathname, searchParams]);
 
   const value = useMemo<StarshipContextValue>(
     () => ({

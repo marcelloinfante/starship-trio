@@ -27,7 +27,12 @@ type MockLinkProps = PropsWithChildren<
   AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }
 >;
 
-const pathnameState = { current: "/starships" };
+const mockUsePathname = jest.fn();
+const mockUseRouter = jest.fn();
+const routerState = {
+  push: jest.fn(),
+  replace: jest.fn(),
+};
 
 jest.mock("next/link", () => ({
   __esModule: true,
@@ -39,7 +44,9 @@ jest.mock("next/link", () => ({
 }));
 
 jest.mock("next/navigation", () => ({
-  usePathname: () => pathnameState.current,
+  ...jest.requireActual("next/navigation"),
+  usePathname: () => mockUsePathname(),
+  useRouter: () => mockUseRouter(),
 }));
 
 function renderLayout({
@@ -51,7 +58,8 @@ function renderLayout({
   pathname: string;
   value: ReturnType<typeof createStarshipContextValue>;
 }) {
-  pathnameState.current = pathname;
+  mockUsePathname.mockReturnValue(pathname);
+  mockUseRouter.mockReturnValue(routerState);
 
   return render(
     <StarshipContext.Provider value={value}>
@@ -63,7 +71,12 @@ function renderLayout({
 describe("StarshipSharedLayout", () => {
   beforeEach(() => {
     jest.useFakeTimers();
-    pathnameState.current = "/starships";
+    mockUsePathname.mockReset();
+    mockUsePathname.mockReturnValue("/starships");
+    mockUseRouter.mockReset();
+    mockUseRouter.mockReturnValue(routerState);
+    routerState.push.mockReset();
+    routerState.replace.mockReset();
   });
 
   afterEach(() => {
@@ -84,7 +97,7 @@ describe("StarshipSharedLayout", () => {
       }),
     );
 
-    renderLayout({
+    const { container } = renderLayout({
       pathname: "/starships",
       value: createStarshipContextValue({
         count: 22,
@@ -99,6 +112,9 @@ describe("StarshipSharedLayout", () => {
     expect(
       screen.getByRole("heading", { name: "Starship List" }),
     ).toBeInTheDocument();
+    expect(
+      container.querySelector('[data-icon="mdi:rocket-outline"]'),
+    ).not.toBeNull();
     expect(
       screen.getByText("Showing 10 of 22 starships on page 2."),
     ).toBeInTheDocument();
@@ -132,5 +148,20 @@ describe("StarshipSharedLayout", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Failed to load starships: TLS handshake failed",
     );
+  });
+
+  it("renders the mobile favorites tab with the folder-heart icon", () => {
+    const { container } = renderLayout({
+      pathname: "/favorites",
+      value: createStarshipContextValue(),
+    });
+
+    expect(screen.getByRole("link", { name: "Favorites" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(
+      container.querySelector('[data-icon="mdi:folder-heart-outline"]'),
+    ).not.toBeNull();
   });
 });
