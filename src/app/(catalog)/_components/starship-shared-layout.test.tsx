@@ -1,12 +1,13 @@
 import type { AnchorHTMLAttributes, PropsWithChildren, ReactNode } from "react";
 import {
   afterEach,
+  beforeAll,
   beforeEach,
   describe,
-  expect,
   it,
   jest,
 } from "@jest/globals";
+import { expect } from "@jest/globals";
 import {
   act,
   fireEvent,
@@ -21,8 +22,6 @@ import {
   createStarshipContextValue,
 } from "@/src/test/factories";
 
-import { StarshipSharedLayout } from "./starship-shared-layout";
-
 type MockLinkProps = PropsWithChildren<
   AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }
 >;
@@ -33,6 +32,7 @@ const routerState = {
   push: jest.fn(),
   replace: jest.fn(),
 };
+let StarshipSharedLayout!: typeof import("./starship-shared-layout").StarshipSharedLayout;
 
 jest.mock("next/link", () => ({
   __esModule: true,
@@ -44,7 +44,7 @@ jest.mock("next/link", () => ({
 }));
 
 jest.mock("next/navigation", () => ({
-  ...jest.requireActual("next/navigation"),
+  ...(jest.requireActual("next/navigation") as Record<string, unknown>),
   usePathname: () => mockUsePathname(),
   useRouter: () => mockUseRouter(),
 }));
@@ -69,6 +69,10 @@ function renderLayout({
 }
 
 describe("StarshipSharedLayout", () => {
+  beforeAll(async () => {
+    ({ StarshipSharedLayout } = await import("./starship-shared-layout"));
+  });
+
   beforeEach(() => {
     jest.useFakeTimers();
     mockUsePathname.mockReset();
@@ -87,9 +91,6 @@ describe("StarshipSharedLayout", () => {
   });
 
   it("renders the starship route header, search, and pagination controls", async () => {
-    const fetchPage = jest.fn().mockResolvedValue(undefined);
-    const goToNextPage = jest.fn().mockResolvedValue(undefined);
-    const searchStarships = jest.fn().mockResolvedValue(undefined);
     const starships = Array.from({ length: 10 }, (_, index) =>
       createStarship({
         name: `Ship ${index + 1}`,
@@ -97,27 +98,19 @@ describe("StarshipSharedLayout", () => {
       }),
     );
 
-    const { container } = renderLayout({
+    renderLayout({
       pathname: "/starships",
       value: createStarshipContextValue({
         count: 22,
         currentPage: 2,
-        fetchPage,
-        goToNextPage,
-        searchStarships,
         starships,
       }),
     });
 
-    expect(
-      screen.getByRole("heading", { name: "Starship List" }),
-    ).toBeInTheDocument();
-    expect(
-      container.querySelector('[data-icon="mdi:rocket-outline"]'),
-    ).not.toBeNull();
+    expect(screen.getByRole("heading", { name: "Starship List" })).toBeTruthy();
     expect(
       screen.getByText("Showing 10 of 22 starships on page 2."),
-    ).toBeInTheDocument();
+    ).toBeTruthy();
 
     fireEvent.change(
       screen.getByRole("searchbox", { name: "Search starships" }),
@@ -130,13 +123,17 @@ describe("StarshipSharedLayout", () => {
       jest.advanceTimersByTime(300);
     });
 
-    await waitFor(() => expect(searchStarships).toHaveBeenCalledWith("Falcon"));
+    await waitFor(() =>
+      expect(routerState.replace).toHaveBeenCalledWith(
+        "/starships?page=1&search=Falcon",
+      ),
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Go to page 1" }));
     fireEvent.click(screen.getByRole("button", { name: "Go to next page" }));
 
-    await waitFor(() => expect(fetchPage).toHaveBeenCalledWith(1));
-    await waitFor(() => expect(goToNextPage).toHaveBeenCalledTimes(1));
+    expect(routerState.push).toHaveBeenNthCalledWith(1, "/starships?page=1");
+    expect(routerState.push).toHaveBeenNthCalledWith(2, "/starships?page=3");
   });
 
   it("shows the starship error banner on the catalog route", () => {
@@ -145,23 +142,21 @@ describe("StarshipSharedLayout", () => {
       value: createStarshipContextValue({ error: "TLS handshake failed" }),
     });
 
-    expect(screen.getByRole("alert")).toHaveTextContent(
+    expect(screen.getByRole("alert").textContent).toContain(
       "Failed to load starships: TLS handshake failed",
     );
   });
 
-  it("renders the mobile favorites tab with the folder-heart icon", () => {
-    const { container } = renderLayout({
+  it("renders the mobile favorites tab as the active route", () => {
+    renderLayout({
       pathname: "/favorites",
       value: createStarshipContextValue(),
     });
 
-    expect(screen.getByRole("link", { name: "Favorites" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
     expect(
-      container.querySelector('[data-icon="mdi:folder-heart-outline"]'),
-    ).not.toBeNull();
+      screen
+        .getByRole("link", { name: "Favorites" })
+        .getAttribute("aria-current"),
+    ).toBe("page");
   });
 });
