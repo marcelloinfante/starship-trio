@@ -20,8 +20,7 @@ import type {
   StarshipContextValue,
 } from "../types";
 
-const STARSHIPS_ENDPOINT = "/api/starships";
-const URL_BASE = "http://starship-trio.local";
+const STARSHIPS_ENDPOINT = "https://swapi.dev/api/starships/";
 const FAVORITES_STORAGE_KEY = "starship-trio:favorites";
 const FAVORITE_LOOKUP_STORAGE_KEY = "starship-trio:favorite-lookup";
 const FAVORITES_PER_PAGE = 4;
@@ -30,12 +29,8 @@ function normalizeSearchTerm(value: string) {
   return value.trim();
 }
 
-function parseStarshipsUrl(url: string) {
-  return new URL(url, URL_BASE);
-}
-
 function buildStarshipsUrl(page: number, searchTerm: string) {
-  const url = parseStarshipsUrl(STARSHIPS_ENDPOINT);
+  const url = new URL(STARSHIPS_ENDPOINT);
 
   url.searchParams.set("page", String(page));
 
@@ -43,7 +38,7 @@ function buildStarshipsUrl(page: number, searchTerm: string) {
     url.searchParams.set("search", searchTerm);
   }
 
-  return `${url.pathname}${url.search}`;
+  return url.toString();
 }
 
 function matchesFavoriteSearch(favorite: FavoriteStarship, searchTerm: string) {
@@ -71,7 +66,7 @@ function getPageFromUrl(url: string | null) {
   }
 
   try {
-    const parsedUrl = parseStarshipsUrl(url);
+    const parsedUrl = new URL(url);
     const page = Number(parsedUrl.searchParams.get("page"));
 
     return Number.isFinite(page) && page > 0 ? page : 1;
@@ -82,7 +77,7 @@ function getPageFromUrl(url: string | null) {
 
 function getSearchFromUrl(url: string) {
   try {
-    return parseStarshipsUrl(url).searchParams.get("search")?.trim() ?? "";
+    return new URL(url).searchParams.get("search")?.trim() ?? "";
   } catch {
     return "";
   }

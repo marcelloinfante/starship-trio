@@ -32,7 +32,7 @@ Starship Trio is a responsive Next.js catalog for browsing Star Wars starships, 
 
 The main state lives in `src/contexts/staship/context/provider.tsx`.
 
-- Catalog data is fetched through the local `/api/starships` route, which proxies `https://swapi.dev/api/starships/`.
+- Catalog data is fetched from `https://swapi.dev/api/starships/`.
 - The `/starships` page syncs the current page and search term with the URL query string.
 - Favorites are stored in `localStorage` under browser-only keys, so there is no backend persistence.
 - Notes are attached to favorite items only and are saved alongside the favorite entry.
