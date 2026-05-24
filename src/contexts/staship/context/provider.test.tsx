@@ -164,4 +164,14 @@ describe("StarshipProvider", () => {
       storedFavorites.find(({ name }) => name === "Ebon Hawk")?.notes,
     ).toBe("Republic favorite");
   });
+
+  it("uses an English fallback message when loading starships fails with a non-Axios error", async () => {
+    getSpy.mockRejectedValue(new Error("boom"));
+
+    const { result } = renderHook(() => useStarshipContext(), { wrapper });
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.error).toBe("We could not load the starships.");
+  });
 });
