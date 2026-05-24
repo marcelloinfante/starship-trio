@@ -106,9 +106,7 @@ describe("StarshipProvider", () => {
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(getSpy).toHaveBeenCalledWith(
-      "https://swapi.dev/api/starships/?page=1",
-    );
+    expect(getSpy).toHaveBeenCalledWith("/api/starships?page=1");
     expect(result.current.starships).toHaveLength(1);
     expect(result.current.favorites).toEqual([storedFavorite]);
     expect(result.current.isFavorite("Ghost")).toBe(true);
