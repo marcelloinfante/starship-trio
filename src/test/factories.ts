@@ -46,6 +46,13 @@ export function createFavoriteStarship(
 export function createStarshipContextValue(
   overrides: Partial<StarshipContextValue> = {},
 ): StarshipContextValue {
+  const {
+    favorites: _favorites,
+    filteredFavorites: _filteredFavorites,
+    visibleFavorites: _visibleFavorites,
+    favoriteLookup: _favoriteLookup,
+    ...restOverrides
+  } = overrides;
   const favorites = overrides.favorites ?? [];
   const filteredFavorites = overrides.filteredFavorites ?? favorites;
   const visibleFavorites = overrides.visibleFavorites ?? filteredFavorites;
@@ -74,10 +81,6 @@ export function createStarshipContextValue(
     isFavorite: (starshipName: string) => Boolean(favoriteLookup[starshipName]),
     loading: false,
     starships: [],
-    favorites,
-    filteredFavorites,
-    visibleFavorites,
-    favoriteLookup,
     favoriteCurrentPage: 1,
     favoriteTotalPages: 1,
     favoriteSearchTerm: "",
@@ -87,7 +90,7 @@ export function createStarshipContextValue(
     currentPage: 1,
     searchTerm: "",
     error: null,
-    ...overrides,
+    ...restOverrides,
     favorites,
     filteredFavorites,
     visibleFavorites,
