@@ -1,0 +1,31 @@
+:root {
+  color-scheme: dark;
+  --theme-color-canvas: #000408;
+  --theme-color-surface: #111113;
+  --theme-color-surface-raised: #202023;
+  --theme-color-surface-card: #232524;
+  --theme-color-border-subtle: #313132;
+  --theme-color-muted: #787882;
+  --theme-color-foreground: #ffffff;
+  --theme-color-accent: #ff6871;
+  --theme-color-highlight: #ffc22b;
+  --theme-font-family-base: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --theme-font-size-page-header: 48px;
+  --theme-font-size-body: 18px;
+  --theme-radius-card: 12px;
+  --theme-radius-pill: 360px;
+  --theme-radius-pagination: 8px;
+}
+
+@theme inline {
+  --color-background: var(--theme-color-canvas);
+  --color-foreground: var(--theme-color-foreground);
+  --color-surface: var(--theme-color-surface);
+  --color-surface-raised: var(--theme-color-surface-raised);
+  --color-surface-card: var(--theme-color-surface-card);
+  --color-border-subtle: var(--theme-color-border-subtle);
+  --color-muted: var(--theme-color-muted);
+  --color-accent: var(--theme-color-accent);
+  --color-highlight: var(--theme-color-highlight);
+  --font-sans: var(--theme-font-family-base);
+}
