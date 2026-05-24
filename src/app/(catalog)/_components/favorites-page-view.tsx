@@ -1,13 +1,25 @@
 "use client";
 
+import { useEffect } from "react";
+
 import { Card } from "@/src/components";
 import { useStarshipContext } from "@/src/contexts/staship/context";
 
 import { StarshipCard } from "./starship-card";
 
 export function FavoritesPageView() {
-  const { filteredFavorites, favorites, visibleFavorites } =
-    useStarshipContext();
+  const {
+    favorites,
+    visibleFavorites,
+    filteredFavorites,
+    clearFavoriteSearch,
+  } = useStarshipContext();
+
+  useEffect(() => {
+    return () => {
+      clearFavoriteSearch();
+    };
+  }, []);
 
   if (favorites.length === 0) {
     return (
