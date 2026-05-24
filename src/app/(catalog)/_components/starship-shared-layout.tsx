@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -70,8 +71,17 @@ function HeartOutlineIcon() {
 
 function LogoMark() {
   return (
-    <span className="inline-flex h-11 w-11 items-center justify-center rounded-[14px] border border-white/8 bg-[linear-gradient(140deg,rgba(37,145,255,0.85),rgba(255,104,113,0.84)_52%,rgba(255,194,43,0.85))] font-black tracking-[0.3em] text-black shadow-[0_16px_36px_rgba(0,0,0,0.35)]">
-      X
+    <span className="inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-[14px] border border-white/8 bg-surface shadow-[0_16px_36px_rgba(0,0,0,0.35)]">
+      <Image
+        src="/favicon.ico"
+        alt=""
+        aria-hidden="true"
+        width={44}
+        height={44}
+        priority
+        unoptimized
+        className="h-full w-full object-cover"
+      />
     </span>
   );
 }
@@ -265,9 +275,6 @@ export function StarshipSharedLayout({ children }: StarshipSharedLayoutProps) {
               className="inline-flex items-center gap-3 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <LogoMark />
-              <span className="hidden text-sm font-semibold uppercase tracking-[0.24em] text-muted sm:inline-flex">
-                Starships
-              </span>
             </Link>
 
             {showDesktopTopNavigation ? (
