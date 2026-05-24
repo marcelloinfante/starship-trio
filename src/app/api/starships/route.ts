@@ -1,8 +1,13 @@
+import { Agent } from "node:https";
+
+import axios from "axios";
+
 import type { StarshipsResponse } from "@/types/starship";
 
 const SWAPI_STARSHIPS_ENDPOINT = "https://swapi.dev/api/starships/";
 const LOCAL_STARSHIPS_ENDPOINT = "/api/starships";
 const URL_BASE = "http://starship-trio.local";
+const httpsAgent = new Agent({ rejectUnauthorized: false });
 
 export const runtime = "nodejs";
 
@@ -51,32 +56,33 @@ export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
 
   try {
-    const response = await fetch(buildSwapiUrl(requestUrl.searchParams), {
-      cache: "no-store",
-      headers: {
-        accept: "application/json",
+    const { data } = await axios.get<StarshipsResponse>(
+      buildSwapiUrl(requestUrl.searchParams),
+      {
+        httpsAgent,
+        headers: {
+          accept: "application/json",
+        },
       },
-    });
-
-    if (!response.ok) {
-      return Response.json(
-        {
-          message: "SWAPI could not return starships.",
-        },
-        {
-          status: response.status,
-        },
-      );
-    }
-
-    const data = (await response.json()) as StarshipsResponse;
+    );
 
     return Response.json({
       ...data,
       next: normalizePaginationUrl(data.next),
       previous: normalizePaginationUrl(data.previous),
     });
-  } catch {
+  } catch (caughtError) {
+    if (axios.isAxiosError(caughtError) && caughtError.response) {
+      return Response.json(
+        {
+          message: "SWAPI could not return starships.",
+        },
+        {
+          status: caughtError.response.status,
+        },
+      );
+    }
+
     return Response.json(
       {
         message: "We could not load the starships from SWAPI.",

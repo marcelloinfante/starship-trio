@@ -2,45 +2,40 @@
 
 import {
   afterAll,
-  beforeAll,
   beforeEach,
   describe,
   expect,
   it,
   jest,
 } from "@jest/globals";
+import axios from "axios";
+import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 
 import type { StarshipsResponse } from "@/types/starship";
 
 import { GET } from "./route";
 
-const originalFetch = globalThis.fetch;
-const fetchMock = jest.fn<typeof fetch>();
+const getSpy = jest.spyOn(axios, "get");
+
+function createAxiosResponse<T>(data: T): AxiosResponse<T> {
+  return {
+    data,
+    status: 200,
+    statusText: "OK",
+    headers: {},
+    config: {
+      headers: {},
+    } as InternalAxiosRequestConfig,
+  };
+}
 
 describe("GET /api/starships", () => {
-  beforeAll(() => {
-    Object.defineProperty(globalThis, "fetch", {
-      configurable: true,
-      value: fetchMock,
-      writable: true,
-    });
-  });
-
   beforeEach(() => {
-    fetchMock.mockReset();
+    getSpy.mockReset();
   });
 
   afterAll(() => {
-    if (originalFetch) {
-      Object.defineProperty(globalThis, "fetch", {
-        configurable: true,
-        value: originalFetch,
-        writable: true,
-      });
-      return;
-    }
-
-    Reflect.deleteProperty(globalThis, "fetch");
+    getSpy.mockRestore();
   });
 
   it("forwards the catalog query to SWAPI and normalizes pagination URLs", async () => {
@@ -51,19 +46,23 @@ describe("GET /api/starships", () => {
       results: [],
     };
 
-    fetchMock.mockResolvedValue(Response.json(payload));
+    getSpy.mockResolvedValue(createAxiosResponse(payload));
 
     const response = await GET(
       new Request("http://localhost:3000/api/starships?page=2&search=falcon"),
     );
     const data = (await response.json()) as StarshipsResponse;
 
-    expect(fetchMock).toHaveBeenCalledWith(
+    expect(getSpy).toHaveBeenCalledWith(
       "https://swapi.dev/api/starships/?page=2&search=falcon",
       expect.objectContaining({
-        cache: "no-store",
         headers: expect.objectContaining({
           accept: "application/json",
+        }),
+        httpsAgent: expect.objectContaining({
+          options: expect.objectContaining({
+            rejectUnauthorized: false,
+          }),
         }),
       }),
     );
@@ -72,7 +71,7 @@ describe("GET /api/starships", () => {
   });
 
   it("returns a 502 when SWAPI is unreachable", async () => {
-    fetchMock.mockRejectedValue(new Error("network down"));
+    getSpy.mockRejectedValue(new Error("network down"));
 
     const response = await GET(
       new Request("http://localhost:3000/api/starships?page=1"),
