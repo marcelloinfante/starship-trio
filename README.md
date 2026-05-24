@@ -81,7 +81,6 @@ Components can access these behaviors through `useStarshipContext`:
 
 - Bun 1.1 or newer
 - Node.js 20 or newer
-- Docker Engine with the Docker Compose plugin (for the containerized workflow)
 
 The repository includes `bun.lock`, so the examples below use Bun. If you prefer npm, the equivalent npm commands will also work.
 
@@ -102,40 +101,6 @@ bun run dev
 3. Open `http://localhost:3000` in your browser.
 
 No environment variables are required for local development.
-
-## Docker
-
-Run the development stack with Docker Compose:
-
-```bash
-docker compose up --build
-```
-
-This starts the Next.js app and the bundled Traefik proxy defined in `compose.yml`.
-
-- App directly: `http://localhost:3000`
-- App through Traefik with local TLS: `https://starship.localhost`
-- Traefik dashboard: `https://dashboard.starship.localhost`
-
-Stop the stack with:
-
-```bash
-docker compose down
-```
-
-If you want to use the Compose file watch rules under the `develop` section, run:
-
-```bash
-docker compose watch
-```
-
-For the production-oriented stack, use:
-
-```bash
-docker compose -f compose.prod.yml up --build -d
-```
-
-The production compose file is configured for the `trio-starship.com` host and Let's Encrypt, so it is intended for a deployed environment with that domain pointing at the server.
 
 ## Available Scripts
 
