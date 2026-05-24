@@ -6,7 +6,7 @@ import { StarshipProvider } from "@/src/contexts/staship/context";
 export const metadata: Metadata = {
   title: "Starship Trio",
   description:
-    "Catalogo de starships com busca, paginacao e favoritos persistidos.",
+    "Catalog of starships with search, pagination, and persisted favorites.",
 };
 
 export default function RootLayout({
@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className="h-full antialiased">
+    <html lang="en-US" className="h-full antialiased suppressHydrationWarning">
       <body className="min-h-full flex flex-col font-sans">
         <StarshipProvider>{children}</StarshipProvider>
       </body>

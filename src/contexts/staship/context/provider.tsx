@@ -218,7 +218,7 @@ export function StarshipProvider({ children }: Props) {
     } catch (caughtError) {
       const message = axios.isAxiosError(caughtError)
         ? caughtError.message
-        : "Nao foi possivel carregar as starships.";
+          : "We could not load the starships.";
 
       setError(message);
       throw caughtError;
