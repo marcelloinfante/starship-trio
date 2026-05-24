@@ -1,19 +1,39 @@
 "use client";
 
+import { Icon } from "@iconify/react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
-import { Pagination, SearchBar } from "@/src/components";
-import { cn } from "@/src/components/utils";
 import { useStarshipContext } from "@/src/contexts/staship/context";
+
+import { cn } from "@/src/components/utils";
+import { Pagination, SearchBar } from "@/src/components";
 
 const STARSHIPS_PER_PAGE = 10;
 
 type StarshipSharedLayoutProps = {
   children: ReactNode;
 };
+
+function buildStarshipsHref(page: number, searchTerm: string) {
+  const params = new URLSearchParams();
+
+  params.set("page", String(page));
+
+  if (searchTerm) {
+    params.set("search", searchTerm);
+  }
+
+  return `/starships?${params.toString()}`;
+}
 
 function BackIcon() {
   return (
@@ -30,42 +50,19 @@ function BackIcon() {
   );
 }
 
-function ShipIcon() {
+function RocketIcon() {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    >
-      <path d="M12 3v8" strokeLinecap="round" />
-      <path
-        d="m6 21 6-4 6 4-2.4-7.8L21 9l-6-.3L12 3 9 8.7 3 9l5.4 4.2L6 21Z"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <Icon icon="mdi:rocket-outline" aria-hidden="true" className="size-5" />
   );
 }
 
-function HeartOutlineIcon() {
+function FavoritesIcon() {
   return (
-    <svg
+    <Icon
+      icon="mdi:folder-heart-outline"
       aria-hidden="true"
-      viewBox="0 0 24 24"
       className="size-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    >
-      <path
-        d="M12 20.5 4.55 12.96a4.72 4.72 0 0 1 0-6.69 4.7 4.7 0 0 1 6.65 0L12 7.08l.8-.8a4.7 4.7 0 0 1 6.65 0 4.72 4.72 0 0 1 0 6.69L12 20.5Z"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    />
   );
 }
 
@@ -106,8 +103,8 @@ function NavLink({
           ? "inline-flex min-w-24 cursor-pointer flex-col items-center gap-1 rounded-(--theme-radius-card) px-3 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           : "inline-flex cursor-pointer items-center gap-2 rounded-(--theme-radius-pill) border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active
-          ? "border-accent bg-accent/12 text-accent"
-          : "border-border-subtle bg-surface text-muted hover:text-foreground",
+          ? "border-accent text-accent"
+          : "border-border-subtle text-muted hover:text-foreground",
       )}
     >
       {children}
@@ -118,14 +115,15 @@ function NavLink({
 function RouteSearchField({
   initialQuery,
   isFavoritesRoute,
+  onSearchChange,
   resultsId,
 }: {
   initialQuery: string;
   isFavoritesRoute: boolean;
+  onSearchChange?: (query: string) => void;
   resultsId: string;
 }) {
-  const { clearFavoriteSearch, clearSearch, searchFavorites, searchStarships } =
-    useStarshipContext();
+  const { clearFavoriteSearch, searchFavorites } = useStarshipContext();
   const [query, setQuery] = useState(initialQuery);
 
   useEffect(() => {
@@ -146,12 +144,7 @@ function RouteSearchField({
         return;
       }
 
-      if (!nextQuery) {
-        void clearSearch().catch(() => undefined);
-        return;
-      }
-
-      void searchStarships(nextQuery).catch(() => undefined);
+      onSearchChange?.(nextQuery);
     }, 300);
 
     return () => {
@@ -159,12 +152,11 @@ function RouteSearchField({
     };
   }, [
     clearFavoriteSearch,
-    clearSearch,
     initialQuery,
     isFavoritesRoute,
+    onSearchChange,
     query,
     searchFavorites,
-    searchStarships,
   ]);
 
   return (
@@ -182,6 +174,7 @@ function RouteSearchField({
 
 export function StarshipSharedLayout({ children }: StarshipSharedLayoutProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const isFavoritesRoute = pathname === "/favorites";
   const isStarshipsRoute = pathname === "/starships";
   const {
@@ -193,17 +186,28 @@ export function StarshipSharedLayout({ children }: StarshipSharedLayoutProps) {
     filteredFavorites,
     favoriteSearchTerm,
     favoriteTotalPages,
-    fetchPage,
     goToFavoritePage,
     goToNextFavoritePage,
-    goToNextPage,
     goToPreviousFavoritePage,
-    goToPreviousPage,
     loading,
     searchTerm,
     starships,
     visibleFavorites,
   } = useStarshipContext();
+
+  const navigateToStarshipsPage = useCallback(
+    (page: number, query: string, mode: "push" | "replace" = "push") => {
+      const destination = buildStarshipsHref(page, query);
+
+      if (mode === "replace") {
+        router.replace(destination);
+        return;
+      }
+
+      router.push(destination);
+    },
+    [router],
+  );
 
   const syncedQuery = isFavoritesRoute ? favoriteSearchTerm : searchTerm;
   const title = isFavoritesRoute ? "Favorites" : "Starship List";
@@ -238,27 +242,26 @@ export function StarshipSharedLayout({ children }: StarshipSharedLayoutProps) {
       currentPage,
       totalPages: Math.max(1, Math.ceil(count / STARSHIPS_PER_PAGE)),
       onNext: () => {
-        void goToNextPage().catch(() => undefined);
+        navigateToStarshipsPage(currentPage + 1, searchTerm);
       },
       onPrevious: () => {
-        void goToPreviousPage().catch(() => undefined);
+        navigateToStarshipsPage(currentPage - 1, searchTerm);
       },
       onPageChange: (page: number) => {
-        void fetchPage(page).catch(() => undefined);
+        navigateToStarshipsPage(page, searchTerm);
       },
     };
   }, [
     count,
     currentPage,
-    favoriteCurrentPage,
-    favoriteTotalPages,
-    fetchPage,
     goToFavoritePage,
     goToNextFavoritePage,
-    goToNextPage,
     goToPreviousFavoritePage,
-    goToPreviousPage,
     isFavoritesRoute,
+    navigateToStarshipsPage,
+    favoriteCurrentPage,
+    favoriteTotalPages,
+    searchTerm,
   ]);
 
   return (
@@ -323,6 +326,9 @@ export function StarshipSharedLayout({ children }: StarshipSharedLayoutProps) {
                   key={pathname}
                   initialQuery={syncedQuery}
                   isFavoritesRoute={isFavoritesRoute}
+                  onSearchChange={(query) => {
+                    navigateToStarshipsPage(1, query, "replace");
+                  }}
                   resultsId={resultsId}
                 />
               </div>
@@ -363,17 +369,17 @@ export function StarshipSharedLayout({ children }: StarshipSharedLayoutProps) {
         </footer>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-border-subtle bg-black/92 px-4 py-3 backdrop-blur sm:hidden">
+      <div className="fixed inset-x-0 bottom-0 border-t border-border-subtle bg-black/92 px-4 py-3 backdrop-blur sm:hidden z-50">
         <nav
           className="mx-auto flex max-w-sm items-center justify-between gap-3"
           aria-label="Primary mobile"
         >
           <NavLink active={!isFavoritesRoute} href="/starships" mobile>
-            <ShipIcon />
+            <RocketIcon />
             <span>Starship List</span>
           </NavLink>
           <NavLink active={isFavoritesRoute} href="/favorites" mobile>
-            <HeartOutlineIcon />
+            <FavoritesIcon />
             <span>Favorites</span>
           </NavLink>
         </nav>
