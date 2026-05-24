@@ -1,5 +1,12 @@
 import type { PropsWithChildren } from "react";
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import {
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from "@jest/globals";
 import { render, screen } from "@testing-library/react";
 
 import { StarshipContext } from "@/src/contexts/staship/context/context";
@@ -9,16 +16,17 @@ import {
   createStarshipContextValue,
 } from "@/src/test/factories";
 
-import CatalogLayout from "./layout";
-import HomePage from "./page";
-import FavoritesPage from "./favorites/page";
-import StarshipsPage from "./starships/page";
-
 const mockUsePathname = jest.fn();
+const mockUseRouter = jest.fn();
+let CatalogLayout!: typeof import("./layout").default;
+let HomePage!: typeof import("./page").default;
+let FavoritesPage!: typeof import("./favorites/page").default;
+let StarshipsPage!: typeof import("./starships/page").default;
 
 jest.mock("next/navigation", () => ({
   ...jest.requireActual("next/navigation"),
   usePathname: () => mockUsePathname(),
+  useRouter: () => mockUseRouter(),
 }));
 
 jest.mock("next/link", () => ({
@@ -34,8 +42,20 @@ jest.mock("next/link", () => ({
   ),
 }));
 describe("catalog route wrappers", () => {
+  beforeAll(async () => {
+    ({ default: CatalogLayout } = await import("./layout"));
+    ({ default: HomePage } = await import("./page"));
+    ({ default: FavoritesPage } = await import("./favorites/page"));
+    ({ default: StarshipsPage } = await import("./starships/page"));
+  });
+
   beforeEach(() => {
     mockUsePathname.mockReset();
+    mockUseRouter.mockReset();
+    mockUseRouter.mockReturnValue({
+      push: jest.fn(),
+      replace: jest.fn(),
+    });
   });
 
   it("redirects the catalog index page to the starship list", () => {

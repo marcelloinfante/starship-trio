@@ -1,13 +1,29 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import {
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from "@jest/globals";
 import axios from "axios";
 import type { PropsWithChildren } from "react";
 
 import type { Starship, StarshipsResponse } from "@/types/starship";
 
-import { useStarshipContext } from "./consumer";
-import { StarshipProvider } from "./provider";
 import type { FavoriteStarship } from "../types";
+
+const mockUsePathname = jest.fn();
+const mockUseSearchParams = jest.fn();
+let useStarshipContext!: typeof import("./consumer").useStarshipContext;
+let StarshipProvider!: typeof import("./provider").StarshipProvider;
+
+jest.mock("next/navigation", () => ({
+  ...(jest.requireActual("next/navigation") as Record<string, unknown>),
+  usePathname: () => mockUsePathname(),
+  useSearchParams: () => mockUseSearchParams(),
+}));
 
 const getSpy = jest.spyOn(axios, "get");
 const isAxiosErrorSpy = jest.spyOn(axios, "isAxiosError");
@@ -52,10 +68,19 @@ function wrapper({ children }: PropsWithChildren) {
 }
 
 describe("StarshipProvider", () => {
+  beforeAll(async () => {
+    ({ useStarshipContext } = await import("./consumer"));
+    ({ StarshipProvider } = await import("./provider"));
+  });
+
   beforeEach(() => {
     getSpy.mockReset();
     isAxiosErrorSpy.mockReset();
     isAxiosErrorSpy.mockReturnValue(false);
+    mockUsePathname.mockReset();
+    mockUsePathname.mockReturnValue("/starships");
+    mockUseSearchParams.mockReset();
+    mockUseSearchParams.mockReturnValue(new URLSearchParams("page=1"));
     window.localStorage.clear();
   });
 
