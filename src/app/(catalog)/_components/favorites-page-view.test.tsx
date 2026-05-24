@@ -71,4 +71,25 @@ describe("FavoritesPageView", () => {
       screen.getAllByPlaceholderText("I love the design on this one!"),
     ).toHaveLength(2);
   });
+
+  it("clears the favorites search when the view unmounts", () => {
+    const clearFavoriteSearch = jest.fn();
+    const favorites = [createFavoriteStarship({ name: "Ghost" })];
+    const { unmount } = render(
+      <StarshipContext.Provider
+        value={createStarshipContextValue({
+          clearFavoriteSearch,
+          favorites,
+          filteredFavorites: favorites,
+          visibleFavorites: favorites,
+        })}
+      >
+        <FavoritesPageView />
+      </StarshipContext.Provider>,
+    );
+
+    unmount();
+
+    expect(clearFavoriteSearch).toHaveBeenCalledTimes(1);
+  });
 });

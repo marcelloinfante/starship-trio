@@ -76,4 +76,22 @@ describe("StarshipsPageView", () => {
       screen.getByRole("heading", { name: "Ebon Hawk" }),
     ).toBeInTheDocument();
   });
+
+  it("clears the catalog search when the view unmounts", () => {
+    const clearSearch = jest.fn();
+    const { unmount } = render(
+      <StarshipContext.Provider
+        value={createStarshipContextValue({
+          clearSearch,
+          starships: [createStarship({ name: "Ghost" })],
+        })}
+      >
+        <StarshipsPageView />
+      </StarshipContext.Provider>,
+    );
+
+    unmount();
+
+    expect(clearSearch).toHaveBeenCalledTimes(1);
+  });
 });
